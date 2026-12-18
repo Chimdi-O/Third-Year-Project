@@ -1,0 +1,88 @@
+/*
+ * Simple ADS AEL artwork macro for an 8 x 8 pixel layout.
+ *
+ * Assumptions:
+ *   - The artwork is drawn on conductor layer 1.
+ *   - Dimensions passed to this macro are in ADS layout units.
+ *   - A value of 1 means metal; a value of 0 means no metal.
+ *
+ * Associate the cell with this macro using:
+ *   File > Customize Pcell > AEL Macro
+ *   Function name: draw_pixel_grid
+ */
+
+defun draw_pixel(x_position, y_position, pixel_size)
+{
+    de_draw_rect(
+        x_position,
+        y_position,
+        x_position + pixel_size,
+        y_position + pixel_size
+    );
+}
+
+defun draw_pixel_grid(pixel_size)
+{
+    decl number_of_rows;
+    decl number_of_columns;
+    decl row_index;
+    decl column_index;
+    decl horizontal_origin;
+    decl vertical_origin;
+    decl pixel_state;
+
+    number_of_rows = 8;
+    number_of_columns = 8;
+    horizontal_origin = 0;
+    vertical_origin = 0;
+
+    /* Select the conductor layer used by your ADS technology. */
+    de_set_layer(1);
+
+    /*
+     * Example binary layout:
+     * 1 = draw metal pixel
+     * 0 = leave the pixel empty
+     */
+    for (row_index = 0; row_index < number_of_rows; row_index = row_index + 1)
+    {
+        for (column_index = 0; column_index < number_of_columns; column_index = column_index + 1)
+        {
+            pixel_state = 0;
+
+            /* Example connected path from the left to the right edge. */
+            if (row_index == 3)
+            {
+                pixel_state = 1;
+            }
+
+            /* Add a vertical branch in the middle of the layout. */
+            if (column_index == 4 && row_index >= 1 && row_index <= 6)
+            {
+                pixel_state = 1;
+            }
+
+            if (pixel_state == 1)
+            {
+                draw_pixel(
+                    horizontal_origin + column_index * pixel_size,
+                    vertical_origin + row_index * pixel_size,
+                    pixel_size
+                );
+            }
+        }
+    }
+
+    /* Draw two example ports on the left and right edges. */
+    de_draw_port(
+        horizontal_origin,
+        vertical_origin + 3.5 * pixel_size,
+        180
+    );
+
+    de_draw_port(
+        horizontal_origin + number_of_columns * pixel_size,
+        vertical_origin + 3.5 * pixel_size,
+        0
+    );
+}
